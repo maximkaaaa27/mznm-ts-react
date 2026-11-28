@@ -1,166 +1,240 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { getDatabase, ref, onValue, push, child, remove, update } from 'firebase/database';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onIdTokenChanged,
+} from 'firebase/auth';
+import {
+  getDatabase,
+  ref,
+  onValue,
+  push,
+  set,
+  update,
+} from 'firebase/database';
 import { signIn, signOutReducer } from '../auth/authSlice';
 import { store } from '../store';
-import { IAddComment, IContent, IContentShows, IFirebasePath, ISeason } from './interfaces';
-import { fetchContent, showLoader, hideLoader } from './firebaseSlice';
-
-
-
+import {
+  IComment,
+  IContent,
+  IContentShows,
+  IFirebasePath,
+  ISeason,
+} from './interfaces';
+import { createRecord } from './createRecord';
+import { setMovies, setShows, catalogFailed } from './firebaseSlice';
 
 const firebaseConfig = {
-  apiKey: process.env.REACT_APP_API_KEY,
-  authDomain: process.env.REACT_APP_AUTH_DOMAIN,
-  databaseURL: process.env.REACT_APP_DB_URL,
-  projectId: process.env.REACT_APP_PROJECT_ID,
-  storageBucket: process.env.REACT_APP_STORAGE_BUCKET,
-  messagingSenderId: process.env.REACT_APP_MESSAGING_SENDER_ID,
-  appId: process.env.REACT_APP_ID,
-  measurementId: "G-MEASUREMENT_ID",
-}
+  apiKey: import.meta.env.REACT_APP_API_KEY,
+  authDomain: import.meta.env.REACT_APP_AUTH_DOMAIN,
+  databaseURL: import.meta.env.REACT_APP_DB_URL,
+  projectId: import.meta.env.REACT_APP_PROJECT_ID,
+  storageBucket: import.meta.env.REACT_APP_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.REACT_APP_MESSAGING_SENDER_ID,
+  appId: import.meta.env.REACT_APP_ID,
+};
 
 const app = initializeApp(firebaseConfig);
-
 
 //================== REALTIME DATABASE========================//
 
 const database = getDatabase(app);
 
+export const subscribeToCatalogs = () => {
+  const movies = onValue(
+    ref(database, 'mznm/content/movies'),
+    (snapshot) => {
+      store.dispatch(setMovies(Object.values(snapshot.val() ?? {})));
+    },
+    () => store.dispatch(catalogFailed('movies')),
+  );
+  const shows = onValue(
+    ref(database, 'mznm/content/shows'),
+    (snapshot) => {
+      store.dispatch(setShows(Object.values(snapshot.val() ?? {})));
+    },
+    () => store.dispatch(catalogFailed('shows')),
+  );
 
-const fetchFromRealtimeDB = async (from: string) => {
+  return () => {
+    movies();
+    shows();
+  };
+};
 
-  const contentRef = ref(database, `mznm/content/${from}`);
-
-  store.dispatch(showLoader());
-
-  onValue(contentRef, (snap) => {
-    const data = snap.val();
-      if (!data) {
-        store.dispatch(hideLoader())
-        return;
-      }
-    const contentArr: IContent[] = Object.keys(data).map(key => {
-      return {
-        ...data[key]
-      }
-    })
-    store.dispatch(fetchContent({contentArr, from: from.slice(0,-1)}))
-  })
-  
-}
-
-const addToRealtimeDB = ({content, to}: {content: IContent, to: IFirebasePath}) => {
-  let id = push(child(ref(database), to.contentLink)).key;
-  const pathDB = `mznm/content/${to.contentLink}${id}`
-  update(ref(database, pathDB), {...content, id})
-}
-
-const addShowToRealtimeDB = ({content}: {content: IContentShows}) => {
-  const pathDB = `mznm/content/shows/${content.link}`
-  update(ref(database, pathDB), {...content})
-}
-
-const addSeasonToRealtimeDB = ({content, id}: {content: ISeason, id: string}) => {
-  const seasonId = push(child(ref(database), `shows/${id}/seasons/`)).key;
-  const pathDB = `mznm/content/shows/${id}/seasons/${content.seasonNumber}season`
-  update(ref(database, pathDB), {...content, seasonId})
-}
-
-const addEpisodeToRealtimeDB = ({content, link, season}: 
-  {
-    content: IContent, 
-    link: string, 
-    season: string
-  }) => {
-  const id = push(child(ref(database), `shows/${link}/seasons/${season}/episodes/`)).key;
-  const pathDB = `mznm/content/shows/${link}/seasons/${season}/episodes/${id}`
-  update(ref(database, pathDB), {...content, id})
-}
-
-
-const changeCardDB = ({content, to}: {
-  content: IContent,
-  to: IFirebasePath
+const addToRealtimeDB = ({
+  content,
+  to,
+}: {
+  content: IContent;
+  to: IFirebasePath;
 }) => {
-  update(ref(database, `mznm/content/${to.contentLink}${content.id}`), {...content})
-}
+  const movie = push(ref(database, `mznm/content/${to.contentLink}`));
+  return update(movie, { ...content, id: movie.key });
+};
 
-const changeShowCardDB = ({content, to}: {
-  content: IContentShows,
-  to: IFirebasePath
+const addShowToRealtimeDB = ({ content }: { content: IContentShows }) =>
+  createRecord(
+    ref(database, `mznm/content/shows/${content.link}`),
+    content,
+    'Сериал с такой ссылкой уже существует.',
+  );
+
+const addSeasonToRealtimeDB = ({
+  content,
+  id,
+}: {
+  content: ISeason;
+  id: string;
 }) => {
-  update(ref(database, `mznm/content/${to.contentLink}${content.link}`), {...content})
-}
+  const path = `mznm/content/shows/${id}/seasons/${content.seasonNumber}season`;
+  const seasonId = push(ref(database, path)).key;
+  return createRecord(
+    ref(database, path),
+    { ...content, seasonId },
+    'Этот сезон уже существует.',
+  );
+};
 
-const addCommentToDB = ({comment, to}: IAddComment) => {
-  const id = push(child(ref(database), `${to.contentLink}${to.contentId}/comments/`)).key;
-  const path = `mznm/content/${to.contentLink}${to.contentId}/comments/${id}`;
-  update(ref(database, path), {...comment.contains, id});
-}
-
-const toggleVisibleComment = ({comment, contentId, contentLink}: 
-  {comment: {id: string, visible: boolean},
-    contentLink: string
-    contentId: string, 
+const addEpisodeToRealtimeDB = ({
+  content,
+  link,
+  season,
+}: {
+  content: IContent;
+  link: string;
+  season: string;
 }) => {
-    update(ref(database, `mznm/content/${contentLink + contentId}/comments/${comment.id}`), { visible: !comment.visible})
-}
+  const episode = push(
+    ref(database, `mznm/content/shows/${link}/seasons/${season}/episodes`),
+  );
+  return update(episode, { ...content, id: episode.key });
+};
 
-const removeComment = ({contentLink, contentId, commentId} : 
-  {contentLink: string, contentId: string, commentId: string}) => {
-  const commentKey = ref(database, `mznm/content/${contentLink + contentId}/comments/${commentId}`);
-  remove(commentKey);
-}
+const changeCardDB = ({
+  content,
+  to,
+}: {
+  content: IContent;
+  to: IFirebasePath;
+}) => {
+  const { comments, ...metadata } = content;
+  return update(
+    ref(database, `mznm/content/${to.contentLink}${content.id}`),
+    metadata,
+  );
+};
 
-const removeFromRealtimeDB = (from:string, id:string | null) => {
-  if (!id || !from) return;
-  const contentKey = ref(database, `mznm/content/${from + id}`);
-  remove(contentKey);
-}
+const changeShowCardDB = ({
+  content,
+  to,
+}: {
+  content: IContentShows;
+  to: IFirebasePath;
+}) => {
+  const { seasons, ...metadata } = content;
+  return update(
+    ref(database, `mznm/content/${to.contentLink}${content.link}`),
+    metadata,
+  );
+};
 
+const pendingPath = (contentPath: string) =>
+  `mznm/pendingComments/${contentPath}`;
+const publicPath = (contentPath: string) =>
+  `mznm/content/${contentPath}/comments`;
+
+export const subscribeToPendingComments = (
+  contentPath: string,
+  onComments: (comments: IComment) => void,
+  onError: () => void,
+) =>
+  onValue(
+    ref(database, pendingPath(contentPath)),
+    (snapshot) => {
+      onComments(snapshot.val() ?? {});
+    },
+    onError,
+  );
+
+export const addCommentToDB = (
+  contentPath: string,
+  comment: Omit<IComment[string], 'id' | 'visible'>,
+) => {
+  const commentRef = push(ref(database, pendingPath(contentPath)));
+  return set(commentRef, { ...comment, id: commentRef.key, visible: false });
+};
+
+export const toggleVisibleComment = (
+  contentPath: string,
+  comment: IComment[string],
+) => {
+  const pending = `${pendingPath(contentPath)}/${comment.id}`;
+  const published = `${publicPath(contentPath)}/${comment.id}`;
+  return update(ref(database), {
+    [pending]: comment.visible ? { ...comment, visible: false } : null,
+    [published]: comment.visible ? null : { ...comment, visible: true },
+  });
+};
+
+export const removeComment = (contentPath: string, comment: IComment[string]) =>
+  update(ref(database), {
+    [`${comment.visible ? publicPath(contentPath) : pendingPath(contentPath)}/${comment.id}`]:
+      null,
+  });
+
+const removeFromRealtimeDB = (from: string, id: string) => {
+  const path = from + id;
+  return update(ref(database), {
+    [`mznm/content/${path}`]: null,
+    [pendingPath(path)]: null,
+  });
+};
 
 //================== AUTHENTICATION ========================//
 
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
-const authWithGoogle = () => {
-  signInWithPopup(auth, provider).then((result) => {
-    const user = result!.user;
-    const payload = {
-      name: user.displayName,
-      pic: user.photoURL, 
-      uid: user.uid,
+export const subscribeToAuth = () =>
+  onIdTokenChanged(auth, async (user) => {
+    const token = await user?.getIdTokenResult().catch(() => undefined);
+    if (auth.currentUser !== user) return;
+
+    if (user) {
+      store.dispatch(
+        signIn({
+          name: user.displayName || 'Пользователь Google',
+          pic: user.photoURL,
+          uid: user.uid,
+          isAdmin: token?.claims.admin === true,
+        }),
+      );
+    } else {
+      store.dispatch(signOutReducer());
     }
-    sessionStorage.setItem('client', JSON.stringify(payload))
-    store.dispatch(signIn(payload));
-  })
-  .catch((error) => {
-    console.error('Google Popup' + error.code);
-  })
-}
-
-const signOutGoogle = () => {
-  signOut(auth).then(() => {
-    sessionStorage.removeItem('client');
-    store.dispatch(signOutReducer())
-  }).catch((error) => {
-    console.log(error)
   });
-}
 
-export { 
-  fetchFromRealtimeDB, 
-  addToRealtimeDB, 
-  addShowToRealtimeDB, 
-  addSeasonToRealtimeDB, 
-  addEpisodeToRealtimeDB, 
-  changeCardDB, 
-  changeShowCardDB, 
-  addCommentToDB, 
-  toggleVisibleComment, 
-  removeComment, 
-  removeFromRealtimeDB, 
-  authWithGoogle, signOutGoogle 
-}
+const authWithGoogle = () =>
+  signInWithPopup(auth, provider).catch((error) => {
+    console.error('Google Popup', error.code);
+  });
+
+const signOutGoogle = () =>
+  signOut(auth).catch((error) => {
+    console.error(error);
+  });
+
+export {
+  addToRealtimeDB,
+  addShowToRealtimeDB,
+  addSeasonToRealtimeDB,
+  addEpisodeToRealtimeDB,
+  changeCardDB,
+  changeShowCardDB,
+  removeFromRealtimeDB,
+  authWithGoogle,
+  signOutGoogle,
+};

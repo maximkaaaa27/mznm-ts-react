@@ -1,34 +1,37 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import type { RootState } from '../store';
-import { IContent, IFirebaseState } from './interfaces';
+import { IContent, IContentShows } from './interfaces';
 
+export type Catalog = 'movies' | 'shows';
+type Status = 'loading' | 'ready' | 'error';
 
-const initialState: IFirebaseState = {
+const initialState: {
+  movies: IContent[];
+  shows: IContentShows[];
+  status: Record<Catalog, Status>;
+} = {
   movies: [],
   shows: [],
-  loading: false,
-}
-
+  status: { movies: 'loading', shows: 'loading' },
+};
 
 const firebaseSlice = createSlice({
   name: 'firebase',
   initialState,
   reducers: {
-    showLoader: (state) => ({...state, loading: true}),
+    setMovies: (state, action: PayloadAction<IContent[]>) => {
+      state.movies = action.payload;
+      state.status.movies = 'ready';
+    },
+    setShows: (state, action: PayloadAction<IContentShows[]>) => {
+      state.shows = action.payload;
+      state.status.shows = 'ready';
+    },
+    catalogFailed: (state, action: PayloadAction<Catalog>) => {
+      state[action.payload] = [];
+      state.status[action.payload] = 'error';
+    },
+  },
+});
 
-    hideLoader: (state) => ({...state, loading: false}),
-
-    fetchContent: (state, action: PayloadAction<{from: string, contentArr: IContent[]}>) => ({
-      ...state, [action.payload.from]: action.payload.contentArr, loading: false
-    }),
-  }
-})
-
-export const { 
-  fetchContent,
-  showLoader, 
-  hideLoader } = firebaseSlice.actions;
-
-export const selectCount = (state: RootState) => state.firebase;
-
+export const { setMovies, setShows, catalogFailed } = firebaseSlice.actions;
 export default firebaseSlice.reducer;
