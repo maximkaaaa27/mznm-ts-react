@@ -1,0 +1,163 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(410px, 36vw, 510px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #141c16;
+  color: #fcfdf7;
+}
+
+.hero__art,
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero__art {
+  width: 76%;
+  height: 100%;
+  left: auto;
+  object-fit: cover;
+  object-position: 50% 43%;
+}
+
+.hero__shade {
+  background:
+    linear-gradient(
+      90deg,
+      #141c16 0%,
+      #141c16 20%,
+      #141c16f8 30%,
+      #141c16b5 46%,
+      #141c162b 68%,
+      #10170c08 100%
+    ),
+    linear-gradient(0deg, #0e150eb0 0%, transparent 32%);
+}
+
+.hero__content {
+  padding: clamp(31px, 5vw, 70px);
+  max-width: 760px;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  color: var(--lime);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.hero__eyebrow span {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.hero h1 {
+  max-width: 610px;
+  font-size: clamp(48px, 5.7vw, 86px);
+  font-weight: 850;
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.hero h1 em {
+  color: var(--lime);
+  display: block;
+  font-style: normal;
+}
+
+.hero p {
+  margin-top: 22px;
+  max-width: 340px;
+  color: #e5eae1;
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.55;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.hero__caption {
+  position: absolute;
+  bottom: 20px;
+  right: 22px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #111c14bf;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .hero {
+    min-height: 405px;
+    align-items: end;
+  }
+
+  .hero__art {
+    left: 0;
+    width: 100%;
+    height: 70%;
+    object-position: 54% 30%;
+  }
+
+  .hero__shade {
+    background: linear-gradient(
+      0deg,
+      #141c16 5%,
+      #141c16 28%,
+      #141c16dd 45%,
+      #141c1630 79%,
+      #141c1630 100%
+    );
+  }
+
+  .hero__content {
+    padding: 25px 22px 27px;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(39px, 8.3vw, 67px);
+  }
+
+  .hero p {
+    margin-top: 14px;
+  }
+
+  .hero__actions {
+    margin-top: 17px;
+  }
+
+  .hero__caption {
+    top: 11px;
+    right: 12px;
+    bottom: auto;
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .hero__actions .action {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}

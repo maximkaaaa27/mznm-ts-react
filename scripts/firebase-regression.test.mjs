@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deleteApp, initializeApp } from 'firebase/app';
 import { connectDatabaseEmulator, get, getDatabase, ref, set, update } from 'firebase/database';
-import { createRecord } from '../src/redux/firebase/createRecord.ts';
+import { createRecord } from '../src/shared/api/createRecord.ts';
 import { pendingCommentUpdates } from './migrate-pending-comments.mjs';
 
 const comment = {

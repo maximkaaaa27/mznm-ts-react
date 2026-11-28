@@ -1,0 +1,78 @@
+.series-intro {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 12px;
+  padding: clamp(19px, 3.5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.series-intro > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.series-intro .muted,
+.series-intro .description {
+  margin-top: 10px;
+}
+
+.series-intro .action {
+  margin-top: 21px;
+}
+
+.season-list {
+  margin-top: 38px;
+}
+
+.season-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-links:not(:empty) {
+  margin-top: 15px;
+}
+
+.season {
+  margin-top: 17px;
+  align-content: start;
+}
+
+.season > .section-heading {
+  margin-bottom: 12px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.season h3 {
+  font-size: 23px;
+}
+
+.season .media-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.season-list > .empty-state {
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .season .media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .series-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .series-intro > img {
+    grid-row: 1;
+  }
+}

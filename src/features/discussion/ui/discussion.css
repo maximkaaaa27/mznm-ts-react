@@ -1,0 +1,59 @@
+.discussion {
+  margin-top: 38px;
+}
+
+.discussion {
+  padding: clamp(18px, 3vw, 29px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.discussion h2 {
+  margin-bottom: 13px;
+}
+
+.discussion__sign-in {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.discussion__composer {
+  margin-top: 16px;
+}
+
+.discussion__comment {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.discussion__body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid #e5e9e0;
+  border-radius: 10px;
+  background: #f6f8f2;
+  overflow-wrap: anywhere;
+}
+
+.discussion__body p {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+
+.pending-label {
+  margin-left: 9px;
+  padding: 2px 5px;
+  background: #f5eabe;
+  border-radius: 4px;
+  font-size: 12px;
+}
