@@ -1,6 +1,5 @@
 import { CatalogStatus } from '../components/views/CatalogStatus';
-import React from 'react';
-import { Row } from 'react-bootstrap';
+import { Typography } from '@mui/joy';
 import { Movies } from '../components/views/movies/Movies';
 import { Shows } from '../components/views/shows/Shows';
 import { useAppSelector } from '../redux/hooks';
@@ -13,25 +12,31 @@ export const Home = () => {
 
   return (
     <div className="page-home">
-      <div className="page-home__title">
-        <h2>МУХАМ ЗДЕСЬ НЕ МЕСТО!</h2>
-        <p>Любительский перевод и озвучка.Почему бы и да?</p>
+      <div className="tw:my-[15px] tw:cursor-default tw:p-5 tw:text-center tw:text-[16px]">
+        <Typography level="h1">МУХАМ ЗДЕСЬ НЕ МЕСТО!</Typography>
+        <Typography sx={{ fontWeight: 300 }}>
+          Любительский перевод и озвучка.Почему бы и да?
+        </Typography>
       </div>
 
-      <div className="page-home__movies">
-        <h4>Фильмы</h4>
+      <div className="tw:text-start">
+        <Typography level="h3" component="h2" sx={{ p: '15px' }}>
+          Фильмы
+        </Typography>
         <CatalogStatus status={status.movies} />
-        <Row xs={1} md={2} className="mb-5">
+        <div className="tw:mb-12 tw:grid tw:grid-cols-1 tw:gap-4 tw:min-[768px]:grid-cols-2">
           <Movies listMovies={movies} showTools={false} />
-        </Row>
+        </div>
       </div>
 
-      <div className="page-home__tvshows">
-        <h4>Сериалы</h4>
+      <div className="tw:text-start">
+        <Typography level="h3" component="h2" sx={{ p: '15px' }}>
+          Сериалы
+        </Typography>
         <CatalogStatus status={status.shows} />
-        <Row xs={1} md={2} className="mb-5">
+        <div className="tw:mb-12 tw:grid tw:grid-cols-1 tw:gap-4 tw:min-[768px]:grid-cols-2">
           <Shows shows={shows} contentLink={'shows/'} isFullOption={false} />
-        </Row>
+        </div>
       </div>
     </div>
   );

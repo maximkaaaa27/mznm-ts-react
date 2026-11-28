@@ -1,5 +1,4 @@
-import React from 'react';
-import { Col, Image, Row } from 'react-bootstrap';
+import { Typography } from '@mui/joy';
 import { Link } from 'react-router-dom';
 import { IEpisodes } from '../../../redux/firebase/interfaces';
 import { EditButton } from '../../buttons/editors/EditButton';
@@ -23,11 +22,11 @@ export const Episodes = ({
   const pathEpisodes = `${tvShowLink}/seasons/${seasonNumber}season/episodes/`;
 
   return (
-    <Row xs={1} lg={3}>
+    <div className="tw:grid tw:grid-cols-1 tw:gap-4 tw:min-[992px]:grid-cols-3">
       {epArr.map((episode) => (
-        <Col key={episode.id}>
+        <div key={episode.id}>
           {isFullOption && (
-            <div className="episode-tools">
+            <div className="tw:flex tw:items-center tw:justify-end">
               <EditButton
                 contentLink={`shows/${pathEpisodes}`}
                 item={episode}
@@ -39,14 +38,20 @@ export const Episodes = ({
             </div>
           )}
 
-          <div className="episode-video">
+          <div className="tw:m-[5px] tw:p-[5px]">
             <Link to={`${seasonNumber}/${episode.id}`}>
-              <Image alt="ep-pic" fluid src={episode.linkPic} />
+              <img
+                alt={episode.name}
+                src={episode.linkPic}
+                className="tw:h-auto tw:max-w-full"
+              />
             </Link>
-            <p className="py-3 lead">{episode.name}</p>
+            <Typography level="body-lg" sx={{ py: 1.5 }}>
+              {episode.name}
+            </Typography>
           </div>
-        </Col>
+        </div>
       ))}
-    </Row>
+    </div>
   );
 };

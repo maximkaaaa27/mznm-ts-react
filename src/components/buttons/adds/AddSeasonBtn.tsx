@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { addSeasonToRealtimeDB } from '../../../redux/firebase/firebase';
 import * as yup from 'yup';
 import { Plus } from '../../icons/plus';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
-import { Formik } from 'formik';
+import {
+  IconButton,
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  Option,
+  Select,
+} from '@mui/joy';
+import { Formik, useField } from 'formik';
+import { AppDialog } from '../../modals/AppDialog';
+import { CatalogForm } from '../../form/CatalogForm';
+import { FormInput } from '../../form/FormInput';
 
 export const AddSeasonBtn = ({
   id,
@@ -53,95 +63,68 @@ export const AddSeasonBtn = ({
 
   return (
     <>
-      <div className="btn" onClick={handleShow}>
+      <IconButton
+        type="button"
+        color="neutral"
+        variant="soft"
+        aria-label="Добавить сезон"
+        onClick={handleShow}
+      >
         <Plus />
-      </div>
+      </IconButton>
 
-      <Modal show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title> Добавить сезон</Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body>
-          <Formik
-            validationSchema={schema}
-            onSubmit={(values) => addToDatabase({ ...values })}
-            initialValues={initialValues}
-          >
-            {({
-              isSubmitting,
-              handleSubmit,
-              handleChange,
-              handleBlur,
-              values,
-              touched,
-              isValid,
-              errors,
-            }) => (
-              <Form noValidate onSubmit={handleSubmit}>
-                {writeError && (
-                  <p role="alert" className="text-danger">
-                    {writeError}
-                  </p>
-                )}
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> № сезона: </Form.Label>
-                    {!totalSeasons ? (
-                      <Form.Control
-                        type="number"
-                        name="seasonNumber"
-                        value={values.seasonNumber}
-                        onChange={handleChange}
-                        isValid={touched.seasonNumber && !errors.seasonNumber}
-                      />
-                    ) : (
-                      <Form.Select
-                        aria-label="Select season"
-                        name="seasonNumber"
-                        value={values.seasonNumber}
-                        onChange={handleChange}
-                      >
-                        <option value={0} disabled>
-                          Seasons
-                        </option>
-                        {Array(Number(totalSeasons))
-                          .fill('Season')
-                          .map((item, index) => (
-                            <option key={item + index} value={++index}>
-                              {item + ' ' + index++}
-                            </option>
-                          ))}
-                      </Form.Select>
-                    )}
-                    <Form.Control.Feedback> Ништяк </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik02">
-                    <Form.Label> Год: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="year"
-                      value={values.year}
-                      onChange={handleChange}
-                      isValid={touched.year && !errors.year}
-                    />
-                    <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Button type="submit" disabled={isSubmitting} variant="info">
-                  {' '}
-                  Добавить
-                </Button>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+      <AppDialog open={show} onClose={handleClose} title="Добавить сезон">
+        <Formik
+          validationSchema={schema}
+          onSubmit={addToDatabase}
+          initialValues={initialValues}
+        >
+          <CatalogForm error={writeError} submitLabel="Добавить">
+            <SeasonNumberField totalSeasons={Number(totalSeasons)} />
+            <FormInput label="Год" name="year" />
+          </CatalogForm>
+        </Formik>
+      </AppDialog>
     </>
   );
 };
+
+function SeasonNumberField({ totalSeasons }: { totalSeasons: number }) {
+  const [field, meta, { setValue, setTouched }] =
+    useField<number>('seasonNumber');
+  const error = meta.touched ? meta.error : undefined;
+
+  if (!Number.isSafeInteger(totalSeasons) || totalSeasons < 1) {
+    return <FormInput label="№ сезона" name="seasonNumber" type="number" />;
+  }
+
+  return (
+    <FormControl error={Boolean(error)}>
+      <FormLabel>№ сезона</FormLabel>
+      <Select<number>
+        name={field.name}
+        value={field.value || null}
+        onChange={(_, value) => {
+          void setValue(value ?? 0);
+        }}
+        onBlur={() => {
+          void setTouched(true);
+        }}
+        placeholder="Seasons"
+        slotProps={{
+          button: { 'aria-invalid': Boolean(error) || undefined },
+          listbox: { disablePortal: true },
+        }}
+      >
+        {Array.from({ length: totalSeasons }, (_, index) => index + 1).map(
+          (number) => (
+            <Option key={number} value={number}>
+              Season {number}
+            </Option>
+          ),
+        )}
+      </Select>
+      {error && <FormHelperText>{error}</FormHelperText>}
+    </FormControl>
+  );
+}

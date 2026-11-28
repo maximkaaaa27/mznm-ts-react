@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
+import { useState } from 'react';
+import { IconButton } from '@mui/joy';
 import { addToRealtimeDB } from '../../../redux/firebase/firebase';
 import { Formik } from 'formik';
+import { AppDialog } from '../../modals/AppDialog';
+import { CatalogForm } from '../../form/CatalogForm';
+import { FormInput } from '../../form/FormInput';
 import * as yup from 'yup';
 import { IContent } from '../../../redux/firebase/interfaces';
 
@@ -66,138 +69,40 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
 
   return (
     <>
-      <Button variant="secondary" onClick={handleShow}>
+      <IconButton
+        type="button"
+        color="neutral"
+        variant="soft"
+        aria-label="Добавить фильм"
+        onClick={handleShow}
+      >
         +
-      </Button>
+      </IconButton>
 
-      <Modal show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title> Добавить </Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body>
-          <Formik
-            validationSchema={schema}
-            onSubmit={(values) => addToDatabase(values)}
-            initialValues={initialValues}
-          >
-            {({
-              isSubmitting,
-              handleSubmit,
-              handleChange,
-              handleBlur,
-              values,
-              touched,
-              isValid,
-              errors,
-            }) => (
-              <Form noValidate onSubmit={handleSubmit}>
-                {writeError && (
-                  <p role="alert" className="text-danger">
-                    {writeError}
-                  </p>
-                )}
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> Название: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="name"
-                      value={values.name}
-                      onChange={handleChange}
-                      isValid={touched.name && !errors.name}
-                    />
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> Оригинальное название(eng): </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="nameEng"
-                      value={values.nameEng}
-                      onChange={handleChange}
-                      isInvalid={!!errors.nameEng}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {errors.nameEng}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> Год: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="year"
-                      value={values.year}
-                      onChange={handleChange}
-                      isValid={touched.year && !errors.year}
-                    />
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik02">
-                    <Form.Label> Информация: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="about"
-                      value={values.about}
-                      onChange={handleChange}
-                      isValid={touched.about && !errors.about}
-                    />
-                    <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik03">
-                    <Form.Label>videoOkID</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="videoOkId"
-                      name="linkVideo"
-                      value={values.linkVideo}
-                      onChange={handleChange}
-                      isInvalid={!!errors.linkVideo}
-                    />
-
-                    <Form.Control.Feedback type="invalid">
-                      {errors.linkVideo}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik03">
-                    <Form.Label>Link for image</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="linkPic"
-                      name="linkPic"
-                      value={values.linkPic}
-                      onChange={handleChange}
-                      isInvalid={!!errors.linkPic}
-                    />
-
-                    <Form.Control.Feedback type="invalid">
-                      {errors.linkVideo}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-                <Button type="submit" disabled={isSubmitting} variant="info">
-                  {' '}
-                  Добавить
-                </Button>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+      <AppDialog open={show} onClose={handleClose} title="Добавить фильм">
+        <Formik
+          validationSchema={schema}
+          onSubmit={addToDatabase}
+          initialValues={initialValues}
+        >
+          <CatalogForm error={writeError} submitLabel="Добавить">
+            <FormInput label="Название" name="name" />
+            <FormInput label="Оригинальное название (eng)" name="nameEng" />
+            <FormInput label="Год" name="year" />
+            <FormInput label="Информация" name="about" />
+            <FormInput
+              label="videoOkID"
+              name="linkVideo"
+              placeholder="videoOkId"
+            />
+            <FormInput
+              label="Link for image"
+              name="linkPic"
+              placeholder="linkPic"
+            />
+          </CatalogForm>
+        </Formik>
+      </AppDialog>
     </>
   );
 };

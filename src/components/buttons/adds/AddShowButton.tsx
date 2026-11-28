@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
+import { useState } from 'react';
+import { IconButton } from '@mui/joy';
 import { addShowToRealtimeDB } from '../../../redux/firebase/firebase';
 import { IContentShows } from '../../../redux/firebase/interfaces';
 import { Formik } from 'formik';
+import { AppDialog } from '../../modals/AppDialog';
+import { CatalogForm } from '../../form/CatalogForm';
+import { FormInput } from '../../form/FormInput';
 import * as yup from 'yup';
 import { Plus } from '../../icons/plus';
 
@@ -58,139 +61,44 @@ export const AddShowButton = () => {
 
   return (
     <>
-      <div className="btn" onClick={handleShow}>
+      <IconButton
+        type="button"
+        color="neutral"
+        variant="soft"
+        aria-label="Добавить сериал"
+        onClick={handleShow}
+      >
         <Plus />
-      </div>
+      </IconButton>
 
-      <Modal show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title> Добавить сериал</Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body>
-          <Formik
-            validationSchema={schema}
-            onSubmit={(values) => addToDatabase({ ...values, seasons: null })}
-            initialValues={initialValues}
-          >
-            {({
-              isSubmitting,
-              handleSubmit,
-              handleChange,
-              handleBlur,
-              values,
-              touched,
-              isValid,
-              errors,
-            }) => (
-              <Form noValidate onSubmit={handleSubmit}>
-                {writeError && (
-                  <p role="alert" className="text-danger">
-                    {writeError}
-                  </p>
-                )}
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> Название: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="name"
-                      value={values.name}
-                      onChange={handleChange}
-                      isValid={touched.name && !errors.name}
-                    />
-                    <Form.Control.Feedback> Ништяк </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik01">
-                    <Form.Label> Оригинальное название(eng): </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="nameEng"
-                      value={values.nameEng}
-                      onChange={handleChange}
-                      isValid={touched.nameEng && !errors.nameEng}
-                    />
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik02">
-                    <Form.Label> Информация: </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="about"
-                      value={values.about}
-                      onChange={handleChange}
-                      isValid={touched.about && !errors.about}
-                    />
-                    <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik02">
-                    <Form.Label> Количество сезонов: </Form.Label>
-                    <Form.Control
-                      type="string"
-                      name="totalSeasons"
-                      value={values.totalSeasons}
-                      onChange={handleChange}
-                      isValid={touched.totalSeasons && !errors.totalSeasons}
-                    />
-                    <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik03">
-                    <Form.Label>Link for image</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="linkPic"
-                      name="linkPic"
-                      value={values.linkPic}
-                      onChange={handleChange}
-                      isInvalid={!!errors.linkPic}
-                    />
-
-                    <Form.Control.Feedback type="invalid">
-                      {errors.linkPic}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-
-                <Row className="mb-3">
-                  <Form.Group as={Col} controlId="validationFormik03">
-                    <Form.Label>
-                      Link (min: 4, max:12 only Eng Letters
-                    </Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="link"
-                      name="link"
-                      value={values.link}
-                      onChange={handleChange}
-                      isInvalid={!!errors.link}
-                    />
-
-                    <Form.Control.Feedback type="invalid">
-                      {errors.link}
-                    </Form.Control.Feedback>
-                  </Form.Group>
-                </Row>
-                <Button type="submit" disabled={isSubmitting} variant="info">
-                  {' '}
-                  Добавить
-                </Button>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+      <AppDialog open={show} onClose={handleClose} title="Добавить сериал">
+        <Formik
+          validationSchema={schema}
+          onSubmit={(values) => addToDatabase({ ...values, seasons: null })}
+          initialValues={initialValues}
+        >
+          <CatalogForm error={writeError} submitLabel="Добавить">
+            <FormInput label="Название" name="name" />
+            <FormInput label="Оригинальное название (eng)" name="nameEng" />
+            <FormInput label="Информация" name="about" />
+            <FormInput
+              label="Количество сезонов"
+              name="totalSeasons"
+              type="number"
+            />
+            <FormInput
+              label="Link for image"
+              name="linkPic"
+              placeholder="linkPic"
+            />
+            <FormInput
+              label="Link (4–12 lowercase English letters)"
+              name="link"
+              placeholder="link"
+            />
+          </CatalogForm>
+        </Formik>
+      </AppDialog>
     </>
   );
 };

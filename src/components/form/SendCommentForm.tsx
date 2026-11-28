@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import * as yup from 'yup';
-import { Button, Form } from 'react-bootstrap';
+import { Alert, Button, FormControl, FormHelperText, Textarea } from '@mui/joy';
 import { ThanksCommModal } from '../modals/ThanksCommModal';
 import { addCommentToDB } from '../../redux/firebase/firebase';
 
@@ -32,7 +32,7 @@ export function SendCommentForm({
   }, [modalShow]);
 
   return (
-    <div className="comment_send">
+    <div className="tw:m-2 tw:flex tw:flex-col tw:justify-center tw:p-4">
       <Formik
         initialValues={{ textContent: '' }}
         validationSchema={schema}
@@ -52,41 +52,52 @@ export function SendCommentForm({
           }
         }}
       >
-        {({ handleSubmit, handleChange, values, errors, isSubmitting }) => (
-          <Form noValidate onSubmit={handleSubmit}>
-            <Form.Group
-              className="comment_send__field"
-              controlId="comment-text"
+        {({
+          handleSubmit,
+          handleChange,
+          handleBlur,
+          values,
+          errors,
+          touched,
+          isSubmitting,
+        }) => {
+          const error = touched.textContent ? errors.textContent : undefined;
+          return (
+            <form
+              noValidate
+              onSubmit={handleSubmit}
+              className="tw:flex tw:flex-col tw:gap-2"
             >
-              <Form.Control
-                as="textarea"
-                disabled={isSubmitting}
-                aria-label="Комментарий"
-                placeholder="Leave a comment here"
-                name="textContent"
-                value={values.textContent}
-                onChange={handleChange}
-                isInvalid={!!errors.textContent}
-              />
-              <Form.Control.Feedback type="invalid">
-                {errors.textContent}
-              </Form.Control.Feedback>
+              <div className="tw:flex tw:items-start tw:gap-2 tw:mobile:flex-col">
+                <FormControl
+                  className="tw:w-1/2 tw:mobile:w-full"
+                  error={Boolean(error)}
+                  disabled={isSubmitting}
+                >
+                  <Textarea
+                    error={Boolean(error)}
+                    minRows={3}
+                    name="textContent"
+                    placeholder="Leave a comment here"
+                    value={values.textContent}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    slotProps={{ textarea: { 'aria-label': 'Комментарий' } }}
+                  />
+                  {error && <FormHelperText>{error}</FormHelperText>}
+                </FormControl>
+                <Button type="submit" loading={isSubmitting}>
+                  Send
+                </Button>
+              </div>
               {failed && (
-                <p role="alert" className="text-danger">
+                <Alert color="danger" role="alert">
                   Не удалось отправить комментарий. Попробуйте ещё раз.
-                </p>
+                </Alert>
               )}
-              <Button
-                className="comment_send__field__submit-btn"
-                type="submit"
-                variant="info"
-                disabled={isSubmitting}
-              >
-                Send
-              </Button>
-            </Form.Group>
-          </Form>
-        )}
+            </form>
+          );
+        }}
       </Formik>
       <ThanksCommModal show={modalShow} onHide={() => setModalShow(false)} />
     </div>

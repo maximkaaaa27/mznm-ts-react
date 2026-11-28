@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Button, Modal } from 'react-bootstrap';
+import { useState } from 'react';
+import { Alert, Button, DialogActions, IconButton, Typography } from '@mui/joy';
+import { AppDialog } from '../modals/AppDialog';
+import { Trash } from '../icons/trash';
 import { removeFromRealtimeDB } from '../../redux/firebase/firebase';
 
 export const RemoveButton = ({
@@ -35,34 +37,32 @@ export const RemoveButton = ({
 
   return (
     <>
-      <button
+      <IconButton
         type="button"
-        className="btn-close"
-        aria-label="Close"
+        color="danger"
+        variant="plain"
+        aria-label="Удалить запись"
         onClick={handleShow}
-      ></button>
+      >
+        <Trash />
+      </IconButton>
 
-      <Modal show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title>Warning</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          Are you sure?
-          {failed && (
-            <p role="alert" className="text-danger">
-              Не удалось удалить запись.
-            </p>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="danger" onClick={confirmRemoval} disabled={pending}>
+      <AppDialog open={show} onClose={handleClose} title="Warning">
+        <Typography>Are you sure?</Typography>
+        {failed && (
+          <Alert color="danger" role="alert">
+            Не удалось удалить запись.
+          </Alert>
+        )}
+        <DialogActions>
+          <Button color="danger" onClick={confirmRemoval} loading={pending}>
             Yes
           </Button>
-          <Button variant="secondary" onClick={handleClose}>
+          <Button color="neutral" variant="plain" onClick={handleClose}>
             No
           </Button>
-        </Modal.Footer>
-      </Modal>
+        </DialogActions>
+      </AppDialog>
     </>
   );
 };

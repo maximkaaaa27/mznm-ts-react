@@ -1,5 +1,4 @@
-import React from 'react';
-import { Col, Image } from 'react-bootstrap';
+import { Card, Typography } from '@mui/joy';
 import { RemoveButton } from '../../buttons/RemoveButton';
 import { EditButton } from '../../buttons/editors/EditButton';
 import { IContent } from '../../../redux/firebase/interfaces';
@@ -18,40 +17,35 @@ export const Movies = ({
   return (
     <>
       {listMovies.map((movie) => (
-        <Col key={movie.id} className="mb-3">
+        <Card key={movie.id} component="article" variant="outlined" size="lg">
           {showTools && (
-            <div className="d-flex">
+            <div className="tw:flex tw:gap-2">
               <EditButton item={movie} contentLink="movies/" />
               <RemoveButton id={movie.id} contentLink="movies/" />
             </div>
           )}
 
-          <div className="bg-light shadow overflow-hidden">
-            <div className="my-card my-3 p-4">
-              <div className="my-card__title">
-                <h2> {movie.name} </h2>
-                <p>
-                  {movie.nameEng}({movie.year}){' '}
-                </p>
-              </div>
-
-              <div className="mx-auto">
-                <Link to={homeLocation ? 'movies/' + movie.id : movie.id}>
-                  <Image
-                    fluid
-                    alt="card pic"
-                    className="btn"
-                    src={movie.linkPic}
-                  />
-                </Link>
-              </div>
-
-              <div className="my-card__about">
-                <p className="lead about">{movie.about}</p>
-              </div>
-            </div>
+          <div className="tw:h-[120px] tw:text-center tw:mobile:h-auto">
+            <Typography level="h2">{movie.name}</Typography>
+            <Typography level="body-md">
+              {movie.nameEng}({movie.year}){' '}
+            </Typography>
           </div>
-        </Col>
+
+          <div className="tw:mx-auto">
+            <Link to={homeLocation ? 'movies/' + movie.id : movie.id}>
+              <img
+                alt={movie.name}
+                className="tw:block tw:h-auto tw:max-w-full tw:rounded-md"
+                src={movie.linkPic}
+              />
+            </Link>
+          </div>
+
+          <div className="tw:h-[220px] tw:cursor-default tw:text-center tw:mobile:hidden">
+            <Typography level="body-lg">{movie.about}</Typography>
+          </div>
+        </Card>
       ))}
     </>
   );

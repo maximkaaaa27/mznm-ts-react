@@ -1,3 +1,4 @@
+import { Alert, Button, Typography } from '@mui/joy';
 import { useEffect, useState } from 'react';
 import { CommentsPrivateView } from './CommentsPrivateView';
 import { CommentsPublicView } from './CommentsPublicView';
@@ -46,12 +47,16 @@ export function CommentsView({
   };
 
   return (
-    <div className="comments">
-      <h3>Комментарии</h3>
+    <div>
+      <Typography level="h3" component="h2">
+        Комментарии
+      </Typography>
       {user.isAdmin ? (
         <>
           {pending?.failed && (
-            <p role="alert">Не удалось загрузить комментарии на модерации.</p>
+            <Alert color="danger" role="alert">
+              Не удалось загрузить комментарии на модерации.
+            </Alert>
           )}
           <CommentsPrivateView
             key={contentPath}
@@ -71,13 +76,18 @@ export function CommentsView({
           contentPath={contentPath}
         />
       ) : (
-        <div className="auth">
-          <button type="button" className="auth__sign" onClick={authWithGoogle}>
+        <div className="tw:flex tw:p-[5px] tw:[font-size:small]">
+          <Button
+            type="button"
+            variant="plain"
+            size="sm"
+            onClick={authWithGoogle}
+          >
             Представьтесь
-          </button>
-          <div className="auth__text">
-            <p>для того чтобы присоединиться к обсуждению</p>
-          </div>
+          </Button>
+          <Typography level="body-sm" sx={{ alignSelf: 'center', ml: 1 }}>
+            для того чтобы присоединиться к обсуждению
+          </Typography>
         </div>
       )}
     </div>

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Image } from 'react-bootstrap';
+import { Avatar, Typography } from '@mui/joy';
 
 export const CommentsPublicView = ({
   comments,
@@ -14,20 +13,19 @@ export const CommentsPublicView = ({
 }) => (
   <>
     {!comments.length ? (
-      <h6>Здесь пока нет ни одного комментария, вы можете стать первым!</h6>
+      <Typography level="body-sm">
+        Здесь пока нет ни одного комментария, вы можете стать первым!
+      </Typography>
     ) : (
       comments.map((comment) => (
         <div key={comment.id}>
-          <div className="comment">
-            <div className="comment__avatar">
-              <Image
-                height="35px"
-                width="35px"
-                roundedCircle
-                src={comment.userPic}
-              />
-            </div>
-            <div className="comment__contains">
+          <div className="tw:m-2 tw:flex tw:p-4">
+            <Avatar
+              src={comment.userPic || undefined}
+              size="sm"
+              aria-hidden="true"
+            />
+            <div className="tw:h-[80px] tw:min-w-3/4 tw:cursor-default tw:rounded-[0.3rem] tw:border tw:border-[#dee2e6] tw:bg-[#f8f9fa] tw:p-[5px]">
               <p>{comment.textContent}</p>
             </div>
           </div>

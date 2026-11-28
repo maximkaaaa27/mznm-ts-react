@@ -1,7 +1,5 @@
 import { CatalogStatus } from '../components/views/CatalogStatus';
-import React from 'react';
 import { useAppSelector } from '../redux/hooks';
-import { Col, Row } from 'react-bootstrap';
 import { Movies } from '../components/views/movies/Movies';
 import { AddButton } from '../components/buttons/adds/AddButton';
 
@@ -17,13 +15,15 @@ export const MoviesPage = () => {
     <div className="page-movies">
       <CatalogStatus status={status} />
 
-      <Row xs={1} md={2} className="m-2">
+      <div className="tw:m-2 tw:grid tw:grid-cols-1 tw:gap-4 tw:min-[768px]:grid-cols-2">
         <Movies showTools={isFullOption} listMovies={movies} />
 
-        <Col className="m-3">
-          {isFullOption && <AddButton contentLink={contentLink} />}
-        </Col>
-      </Row>
+        {isFullOption && (
+          <div className="tw:m-3">
+            <AddButton contentLink={contentLink} />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

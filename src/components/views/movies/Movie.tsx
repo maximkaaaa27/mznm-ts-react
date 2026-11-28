@@ -1,3 +1,4 @@
+import { Typography } from '@mui/joy';
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../redux/hooks';
 import { CatalogStatus } from '../CatalogStatus';
@@ -16,20 +17,22 @@ export function Movie({ contentLink }: { contentLink: string }) {
 
   return (
     <div className="movie">
-      <div className="movie-contains">
-        <div className="movie-contains__title">
-          <h2>{movie.name}</h2>
-          <p>
+      <div className="tw:flex tw:flex-col tw:items-center">
+        <div className="tw:my-[5px] tw:p-[10px] tw:text-center tw:mobile:text-[20px] tw:mobile:font-medium">
+          <Typography level="h2" component="h1">
+            {movie.name}
+          </Typography>
+          <Typography>
             {movie.nameEng}({movie.year})
-          </p>
+          </Typography>
         </div>
-        <div className="movie-contains__video">
+        <div className="tw:my-[5px] tw:p-[10px]">
           <VideoView video={movie} />
         </div>
-        <div className="movie-contains__rest">
+        <div className="tw:m-5 tw:flex tw:self-start tw:p-5">
           <MoviesRest currentMovie={movie} movies={movies} />
         </div>
-        <div className="movie-contains__comments">
+        <div className="tw:self-stretch">
           <CommentsView current={movie} contentLink={contentLink} />
         </div>
       </div>

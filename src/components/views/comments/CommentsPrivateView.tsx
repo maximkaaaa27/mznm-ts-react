@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image } from 'react-bootstrap';
+import { Alert, Avatar, IconButton, Typography } from '@mui/joy';
 import {
   removeComment,
   toggleVisibleComment,
@@ -33,28 +33,32 @@ export function CommentsPrivateView({
 
   return (
     <>
-      {failed && <p role="alert">Не удалось изменить комментарий.</p>}
+      {failed && (
+        <Alert color="danger" role="alert">
+          Не удалось изменить комментарий.
+        </Alert>
+      )}
       {comments.length === 0 && (
-        <h6>Здесь пока нет ни одного комментария, вы можете стать первым!</h6>
+        <Typography level="body-sm">
+          Здесь пока нет ни одного комментария, вы можете стать первым!
+        </Typography>
       )}
       {comments.map((comment) => (
-        <div className="comment" key={comment.id}>
-          <div className="comment__avatar">
-            <Image
-              height="35px"
-              width="35px"
-              roundedCircle
-              src={comment.userPic}
-              alt=""
-            />
-          </div>
-          <div className="comment__contains">
+        <div className="tw:m-2 tw:flex tw:p-4" key={comment.id}>
+          <Avatar
+            src={comment.userPic || undefined}
+            size="sm"
+            aria-hidden="true"
+          />
+          <div className="tw:h-[80px] tw:min-w-3/4 tw:cursor-default tw:rounded-[0.3rem] tw:border tw:border-[#dee2e6] tw:bg-[#f8f9fa] tw:p-[5px]">
             <p>{comment.textContent}</p>
           </div>
-          <div className="comment__tools">
-            <button
+          <div className="tw:flex tw:items-start tw:mobile:block">
+            <IconButton
               type="button"
-              className="btn"
+              variant="plain"
+              color="neutral"
+              size="sm"
               disabled={busy}
               aria-label={
                 comment.visible
@@ -66,10 +70,12 @@ export function CommentsPrivateView({
               }
             >
               {comment.visible ? <EyeIcon /> : <EyeSlash />}
-            </button>
-            <button
+            </IconButton>
+            <IconButton
               type="button"
-              className="btn"
+              variant="plain"
+              color="neutral"
+              size="sm"
               disabled={busy}
               aria-label="Удалить комментарий"
               onClick={() =>
@@ -77,7 +83,7 @@ export function CommentsPrivateView({
               }
             >
               <Trash />
-            </button>
+            </IconButton>
           </div>
         </div>
       ))}

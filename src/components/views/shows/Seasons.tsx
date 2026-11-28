@@ -14,14 +14,14 @@ export const Seasons = ({
   tvshow: IContentShows;
   isFullOption: boolean;
 }) => (
-  <div className="seasons">
+  <div className="tw:text-center">
     {seasons?.map((season) => (
-      <div key={season.seasonId} className="season">
-        <div className="season__title">
+      <div key={season.seasonId} className="tw:m-[5px] tw:p-[10px]">
+        <div className="tw:my-[5px] tw:cursor-default tw:p-[5px] tw:text-[22px] tw:font-medium">
           {season.seasonNumber} Season {season.year && <>({season.year})</>}
         </div>
 
-        <div className="season__tools">
+        <div className="tw:flex tw:justify-evenly">
           {isFullOption && (
             <>
               <div className="add-button">
@@ -43,7 +43,7 @@ export const Seasons = ({
           )}
         </div>
 
-        <div className="season__episodes">
+        <div className="tw:my-[10px] tw:p-[5px]">
           {season.episodes && (
             <Episodes
               episodes={season.episodes}

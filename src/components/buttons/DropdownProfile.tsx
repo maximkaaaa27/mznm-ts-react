@@ -1,7 +1,13 @@
-import React from 'react';
-import { Dropdown, DropdownButton, Image } from 'react-bootstrap';
+import {
+  Avatar,
+  Dropdown,
+  ListSubheader,
+  Menu,
+  MenuButton,
+  MenuItem,
+} from '@mui/joy';
 
-export const DropdownProfile = ({
+export function DropdownProfile({
   userPic,
   userName,
   signOut,
@@ -9,31 +15,27 @@ export const DropdownProfile = ({
   userPic: string | undefined;
   userName: string;
   signOut: () => void;
-}) => {
-  const name = userName.split(' ')[0];
-  const firstLetterLastName = userName.split(' ')[1].charAt(0) + '.';
+}) {
+  const [name, lastName] = userName.trim().split(/\s+/);
+  const displayName = lastName ? `${name} ${lastName.charAt(0)}.` : name;
 
   return (
-    <DropdownButton
-      align={{ lg: 'end' }}
-      variant="secondary"
-      menuVariant="dark"
-      title={userName.split(' ')[0]}
-    >
-      <Dropdown.Header>
-        {userPic && (
-          <Image
-            src={userPic}
-            className="user-pic"
-            width="32px"
-            height="32px"
-            roundedCircle
-          />
-        )}
-        {name + ' ' + firstLetterLastName}
-      </Dropdown.Header>
-
-      <Dropdown.Item onClick={() => signOut()}>Sign out</Dropdown.Item>
-    </DropdownButton>
+    <Dropdown>
+      <MenuButton
+        color="neutral"
+        variant="plain"
+        startDecorator={
+          <Avatar src={userPic} size="sm">
+            {name.charAt(0)}
+          </Avatar>
+        }
+      >
+        {name}
+      </MenuButton>
+      <Menu placement="bottom-end" variant="outlined">
+        <ListSubheader>{displayName}</ListSubheader>
+        <MenuItem onClick={signOut}>Sign out</MenuItem>
+      </Menu>
+    </Dropdown>
   );
-};
+}

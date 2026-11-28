@@ -1,5 +1,3 @@
-import React from 'react';
-import { Image } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { IContent } from '../../../redux/firebase/interfaces';
 
@@ -19,9 +17,17 @@ export const EpisodesRest = ({
   return (
     <>
       {restMovies.map((episode) => (
-        <div className="rest">
+        <div
+          key={episode.id}
+          className="tw:w-[270px] tw:p-[10px] tw:text-center tw:[font-size:small] tw:mobile:w-[150px]"
+        >
           <Link to={'/shows/' + show + season + episode.id}>
-            <Image alt="pic" src={episode.linkPic} width="250px" fluid />
+            <img
+              alt={episode.name}
+              src={episode.linkPic}
+              width={250}
+              className="tw:h-auto tw:max-w-full"
+            />
           </Link>
           {episode.name}
         </div>

@@ -1,3 +1,4 @@
+import { Typography } from '@mui/joy';
 import { CatalogStatus } from '../CatalogStatus';
 import { Link, useParams } from 'react-router-dom';
 import { useAppSelector } from '../../../redux/hooks';
@@ -21,16 +22,18 @@ export function Episode() {
 
   return (
     <div className="tv-show">
-      <div className="tv-show-contains">
-        <div className="tv-show-contains__title">
-          <h2>{targetEpisode.name}</h2>
+      <div className="tw:flex tw:flex-col tw:items-center">
+        <div className="tw:my-[5px] tw:p-[10px] tw:text-center tw:mobile:text-[20px] tw:mobile:font-medium">
+          <Typography level="h2" component="h1">
+            {targetEpisode.name}
+          </Typography>
         </div>
 
-        <div className="tv-show-contains__video">
+        <div className="tw:my-[5px] tw:p-[10px]">
           <VideoView video={targetEpisode} />
         </div>
 
-        <div className="tv-show-contains__rest">
+        <div className="tw:m-5 tw:flex tw:self-start tw:p-5">
           <EpisodesRest
             currentTvShow={targetEpisode}
             tvShows={episodes}
@@ -39,8 +42,11 @@ export function Episode() {
           />
         </div>
 
-        <div className="tv-show-contains__return-button">
-          <Link to={`/shows/${show}`}>
+        <div className="tw:m-[10px] tw:flex tw:items-center tw:p-[10px] tw:text-center tw:font-light tw:[font-size:large]">
+          <Link
+            className="tw:text-[#565656] tw:no-underline"
+            to={`/shows/${show}`}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="32"
@@ -54,10 +60,13 @@ export function Episode() {
               />
             </svg>
           </Link>
-          <p> Обратно к сериалу </p>
+          <p className="tw:cursor-default tw:px-[5px] tw:text-[#565656]">
+            {' '}
+            Обратно к сериалу{' '}
+          </p>
         </div>
 
-        <div className="tv-show-contains__comments">
+        <div className="tw:self-stretch">
           <CommentsView current={targetEpisode} contentLink={pathComments} />
         </div>
       </div>

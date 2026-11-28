@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { Button, Col, Form, Modal, Row } from 'react-bootstrap';
+import { useState } from 'react';
+import { IconButton } from '@mui/joy';
 import { changeShowCardDB } from '../../../redux/firebase/firebase';
 import { Formik } from 'formik';
+import { AppDialog } from '../../modals/AppDialog';
+import { CatalogForm } from '../../form/CatalogForm';
+import { FormInput } from '../../form/FormInput';
 import * as yup from 'yup';
 import { IContentShows } from '../../../redux/firebase/interfaces';
 
@@ -9,7 +12,7 @@ export const EditShowBtn = ({
   item,
   contentLink,
 }: {
-  item: any;
+  item: IContentShows & { linkVideo?: string };
   contentLink: string;
 }) => {
   const [show, setShow] = useState(false);
@@ -20,11 +23,11 @@ export const EditShowBtn = ({
     setShow(true);
   };
 
-  const initialValues: IContentShows & { linkVideo: string } = { ...item };
+  const initialValues: IContentShows & { linkVideo?: string } = { ...item };
   const nameRegex = /^[a-z]+$/;
 
   const editDatabase = async (
-    values: IContentShows & { linkVideo: string },
+    values: IContentShows & { linkVideo?: string },
   ) => {
     setWriteError('');
     try {
@@ -32,7 +35,7 @@ export const EditShowBtn = ({
         content: { ...values },
         to: {
           contentLink,
-          contentId: item.id,
+          contentId: item.link,
         },
       });
 
@@ -63,159 +66,49 @@ export const EditShowBtn = ({
 
   return (
     <>
-      <div className="btn" onClick={handleShow}>
-        ...
-      </div>
+      <IconButton
+        type="button"
+        color="neutral"
+        variant="soft"
+        aria-label="Изменить сериал"
+        onClick={handleShow}
+      >
+        …
+      </IconButton>
 
-      <Modal show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-          <Modal.Title> Изменить </Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body>
-          <Formik
-            validationSchema={schema}
-            onSubmit={(values) => editDatabase(values)}
-            initialValues={initialValues}
-          >
-            {({
-              isSubmitting,
-              handleSubmit,
-              handleChange,
-              handleBlur,
-              values,
-              touched,
-              isValid,
-              errors,
-            }) => {
-              return (
-                <Form noValidate onSubmit={handleSubmit}>
-                  {writeError && (
-                    <p role="alert" className="text-danger">
-                      {writeError}
-                    </p>
-                  )}
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik01">
-                      <Form.Label> Название: </Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="name"
-                        value={values.name}
-                        onChange={handleChange}
-                        isValid={touched.name && !errors.name}
-                      />
-                      <Form.Control.Feedback> Ништяк </Form.Control.Feedback>
-                    </Form.Group>
-                  </Row>
-
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik01">
-                      <Form.Label> Оригинальное название(eng): </Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="nameEng"
-                        value={values.nameEng}
-                        onChange={handleChange}
-                        isValid={touched.nameEng && !errors.nameEng}
-                      />
-                    </Form.Group>
-                  </Row>
-
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik02">
-                      <Form.Label> Информация: </Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="about"
-                        value={values.about}
-                        onChange={handleChange}
-                        isValid={touched.about && !errors.about}
-                      />
-                      <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                    </Form.Group>
-                  </Row>
-                  {item.linkVideo && (
-                    <Row className="mb-3">
-                      <Form.Group as={Col} controlId="validationFormik03">
-                        <Form.Label>videoOkID</Form.Label>
-                        <Form.Control
-                          type="text"
-                          placeholder="videoOkId"
-                          name="linkVideo"
-                          value={values.linkVideo}
-                          onChange={handleChange}
-                          isInvalid={!!errors.linkVideo}
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.linkVideo}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Row>
-                  )}
-
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik02">
-                      <Form.Label> Количество сезонов: </Form.Label>
-                      <Form.Control
-                        type="string"
-                        name="totalSeasons"
-                        value={values.totalSeasons}
-                        onChange={handleChange}
-                        isValid={touched.totalSeasons && !errors.totalSeasons}
-                      />
-                      <Form.Control.Feedback>Looks good!</Form.Control.Feedback>
-                    </Form.Group>
-                  </Row>
-
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik02">
-                      <Form.Label>
-                        {' '}
-                        Link (min: 4, max:12 only Eng Letter){' '}
-                      </Form.Label>
-                      <Form.Control
-                        type="string"
-                        name="link"
-                        value={values.link}
-                        onChange={handleChange}
-                        disabled
-                        readOnly
-                        isValid={!!errors.link}
-                      />
-                      <Form.Control.Feedback type="invalid">
-                        {errors.link}
-                      </Form.Control.Feedback>
-                    </Form.Group>
-                  </Row>
-
-                  <Row className="mb-3">
-                    <Form.Group as={Col} controlId="validationFormik03">
-                      <Form.Label>Link for image</Form.Label>
-                      <Form.Control
-                        type="text"
-                        placeholder="linkPic"
-                        name="linkPic"
-                        value={values.linkPic}
-                        onChange={handleChange}
-                        isInvalid={!!errors.linkPic}
-                      />
-
-                      <Form.Control.Feedback type="invalid">
-                        {errors.linkPic}
-                      </Form.Control.Feedback>
-                    </Form.Group>
-                  </Row>
-                  <Button type="submit" disabled={isSubmitting} variant="info">
-                    {' '}
-                    Сохранить{' '}
-                  </Button>
-                </Form>
-              );
-            }}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+      <AppDialog open={show} onClose={handleClose} title="Изменить сериал">
+        <Formik
+          validationSchema={schema}
+          onSubmit={editDatabase}
+          initialValues={initialValues}
+        >
+          <CatalogForm error={writeError} submitLabel="Сохранить">
+            <FormInput label="Название" name="name" />
+            <FormInput label="Оригинальное название (eng)" name="nameEng" />
+            <FormInput label="Информация" name="about" />
+            <FormInput
+              label="videoOkID"
+              name="linkVideo"
+              placeholder="videoOkId"
+            />
+            <FormInput
+              label="Количество сезонов"
+              name="totalSeasons"
+              type="number"
+            />
+            <FormInput
+              label="Link (4–12 lowercase English letters)"
+              name="link"
+              disabled
+            />
+            <FormInput
+              label="Link for image"
+              name="linkPic"
+              placeholder="linkPic"
+            />
+          </CatalogForm>
+        </Formik>
+      </AppDialog>
     </>
   );
 };

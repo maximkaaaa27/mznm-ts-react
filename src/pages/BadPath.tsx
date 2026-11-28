@@ -1,11 +1,11 @@
-import React from 'react';
+import { Button, Typography } from '@mui/joy';
 import { Link } from 'react-router-dom';
 
 export const BadPath = () => (
-  <div className="my-5">
-    <h1 className="p-3"> Ooops... Page not found =(</h1>
-    <Link className="btn btn-info ms-3" to="/">
+  <div className="tw:my-5 tw:space-y-4 tw:p-3">
+    <Typography level="h1">Ooops... Page not found =(</Typography>
+    <Button component={Link} to="/">
       Go Home
-    </Link>
+    </Button>
   </div>
 );

@@ -4,7 +4,7 @@ import { IContent } from '../../redux/firebase/interfaces';
 export const VideoView = ({ video }: { video: IContent }) => {
   return (
     <iframe
-      className="video-frame ok-iframe"
+      className="tw:mobile:block tw:mobile:h-auto tw:mobile:w-auto"
       width="640"
       height="330"
       title={video.name}
