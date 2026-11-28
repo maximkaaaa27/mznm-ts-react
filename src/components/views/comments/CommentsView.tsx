@@ -1,61 +1,85 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { CommentsPrivateView } from './CommentsPrivateView';
 import { CommentsPublicView } from './CommentsPublicView';
 import { SendCommentForm } from '../../form/SendCommentForm';
 import { useAppSelector } from '../../../redux/hooks';
-import { IContent } from '../../../redux/firebase/interfaces';
-import { authWithGoogle } from '../../../redux/firebase/firebase';
+import { IComment, IContent } from '../../../redux/firebase/interfaces';
+import {
+  authWithGoogle,
+  subscribeToPendingComments,
+} from '../../../redux/firebase/firebase';
 
-export const CommentsView = ({
+export function CommentsView({
   current,
-  fullOption,
   contentLink,
 }: {
   current: IContent;
-  fullOption: boolean;
   contentLink: string;
-}) => {
+}) {
   const user = useAppSelector((state) => state.auth.user);
-  const comments =
-    current.comments &&
-    Object.keys(current.comments).map((key) => {
-      return {
-        ...current.comments[key],
-      };
-    });
+  const contentPath = contentLink + current.id;
+  const publicComments = Object.values(current.comments ?? {}).filter(
+    (comment) => comment.visible,
+  );
+  const [moderation, setModeration] = useState<{
+    path: string;
+    comments: IComment;
+    failed: boolean;
+  }>();
 
-  const publicComments = !comments ? [] : comments.filter((i) => i.visible);
+  useEffect(() => {
+    if (!user.isAdmin) return;
+    return subscribeToPendingComments(
+      contentPath,
+      (comments) =>
+        setModeration({ path: contentPath, comments, failed: false }),
+      () => setModeration({ path: contentPath, comments: {}, failed: true }),
+    );
+  }, [contentPath, user.isAdmin, user.uid]);
+
+  const pending = moderation?.path === contentPath ? moderation : undefined;
+  const comments = {
+    ...pending?.comments,
+    ...Object.fromEntries(
+      publicComments.map((comment) => [comment.id, comment]),
+    ),
+  };
 
   return (
     <div className="comments">
       <h3>Комментарии</h3>
-      {!!fullOption ? (
-        <CommentsPrivateView
-          comments={comments}
-          contentLink={contentLink}
-          contentId={current.id}
-        />
+      {user.isAdmin ? (
+        <>
+          {pending?.failed && (
+            <p role="alert">Не удалось загрузить комментарии на модерации.</p>
+          )}
+          <CommentsPrivateView
+            key={contentPath}
+            comments={Object.values(comments)}
+            contentPath={contentPath}
+          />
+        </>
       ) : (
         <CommentsPublicView comments={publicComments} />
       )}
 
-      {!user.name ? (
+      {user.uid ? (
+        <SendCommentForm
+          key={contentPath}
+          userName={user.name || 'Пользователь Google'}
+          userPic={user.pic ?? ''}
+          contentPath={contentPath}
+        />
+      ) : (
         <div className="auth">
-          <div className="auth__sign" onClick={() => authWithGoogle()}>
-            <p>Представьтесь</p>
-          </div>
+          <button type="button" className="auth__sign" onClick={authWithGoogle}>
+            Представьтесь
+          </button>
           <div className="auth__text">
             <p>для того чтобы присоединиться к обсуждению</p>
           </div>
         </div>
-      ) : (
-        <SendCommentForm
-          userName={user.name}
-          userPic={!user.pic ? '' : user.pic}
-          contentLink={contentLink}
-          current={current}
-        />
       )}
     </div>
   );
-};
+}

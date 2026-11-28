@@ -17,7 +17,7 @@ export interface IContent {
   about: string;
   linkPic: string;
   linkVideo: string;
-  comments: IComment;
+  comments?: IComment;
 }
 
 export interface IEpisodes {
@@ -45,19 +45,7 @@ export interface IContentShows {
   seasons: ISeasons | null;
 }
 
-export interface IFirebaseState {
-  movies: IContent[];
-  shows: IContentShows[];
-  loading: boolean;
-}
-
 export interface IFirebasePath {
   contentLink: string;
   contentId: string;
-  commentId?: string;
-}
-
-export interface IAddComment {
-  comment: IComment;
-  to: IFirebasePath;
 }

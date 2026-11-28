@@ -7,8 +7,12 @@ import { IContent } from '../../../redux/firebase/interfaces';
 
 export const AddButton = ({ contentLink }: { contentLink: string }) => {
   const [show, setShow] = useState(false);
+  const [writeError, setWriteError] = useState('');
   const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
+  const handleShow = () => {
+    setWriteError('');
+    setShow(true);
+  };
   const initialValues: IContent = {
     id: '',
     name: '',
@@ -17,21 +21,13 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
     about: '',
     linkPic: '',
     linkVideo: '',
-    comments: {
-      init: {
-        textContent: 'init',
-        date: 1,
-        userName: 'init',
-        userPic: 'pic',
-        visible: false,
-        id: 'init',
-      },
-    },
+    comments: {},
   };
 
-  const addToDatabase = (values: IContent) => {
+  const addToDatabase = async (values: IContent) => {
+    setWriteError('');
     try {
-      addToRealtimeDB({
+      await addToRealtimeDB({
         content: {
           id: '', //not use
           name: values.name,
@@ -50,8 +46,11 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
 
       handleClose();
     } catch (error) {
-      console.error(error);
-      handleClose();
+      setWriteError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить изменения.',
+      );
     }
   };
   const engRegex = /^[A-z]+$/;
@@ -83,6 +82,7 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
             initialValues={initialValues}
           >
             {({
+              isSubmitting,
               handleSubmit,
               handleChange,
               handleBlur,
@@ -92,6 +92,12 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
               errors,
             }) => (
               <Form noValidate onSubmit={handleSubmit}>
+                {writeError && (
+                  <p role="alert" className="text-danger">
+                    {writeError}
+                  </p>
+                )}
+
                 <Row className="mb-3">
                   <Form.Group as={Col} controlId="validationFormik01">
                     <Form.Label> Название: </Form.Label>
@@ -183,7 +189,7 @@ export const AddButton = ({ contentLink }: { contentLink: string }) => {
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Row>
-                <Button type="submit" variant="info">
+                <Button type="submit" disabled={isSubmitting} variant="info">
                   {' '}
                   Добавить
                 </Button>

@@ -13,15 +13,22 @@ export const EditShowBtn = ({
   contentLink: string;
 }) => {
   const [show, setShow] = useState(false);
+  const [writeError, setWriteError] = useState('');
   const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
+  const handleShow = () => {
+    setWriteError('');
+    setShow(true);
+  };
 
   const initialValues: IContentShows & { linkVideo: string } = { ...item };
   const nameRegex = /^[a-z]+$/;
 
-  const editDatabase = (values: IContentShows & { linkVideo: string }) => {
+  const editDatabase = async (
+    values: IContentShows & { linkVideo: string },
+  ) => {
+    setWriteError('');
     try {
-      changeShowCardDB({
+      await changeShowCardDB({
         content: { ...values },
         to: {
           contentLink,
@@ -31,8 +38,11 @@ export const EditShowBtn = ({
 
       handleClose();
     } catch (error) {
-      console.error(error);
-      handleClose();
+      setWriteError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить изменения.',
+      );
     }
   };
 
@@ -47,7 +57,7 @@ export const EditShowBtn = ({
       .min(4)
       .max(12),
     linkVideo: yup.string(),
-    totalSeasons: yup.number(),
+    totalSeasons: yup.number().integer().min(0),
     about: yup.string(),
   });
 
@@ -69,6 +79,7 @@ export const EditShowBtn = ({
             initialValues={initialValues}
           >
             {({
+              isSubmitting,
               handleSubmit,
               handleChange,
               handleBlur,
@@ -79,6 +90,11 @@ export const EditShowBtn = ({
             }) => {
               return (
                 <Form noValidate onSubmit={handleSubmit}>
+                  {writeError && (
+                    <p role="alert" className="text-danger">
+                      {writeError}
+                    </p>
+                  )}
                   <Row className="mb-3">
                     <Form.Group as={Col} controlId="validationFormik01">
                       <Form.Label> Название: </Form.Label>
@@ -190,7 +206,7 @@ export const EditShowBtn = ({
                       </Form.Control.Feedback>
                     </Form.Group>
                   </Row>
-                  <Button type="submit" variant="info">
+                  <Button type="submit" disabled={isSubmitting} variant="info">
                     {' '}
                     Сохранить{' '}
                   </Button>

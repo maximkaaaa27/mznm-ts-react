@@ -13,7 +13,7 @@ export const CommentsPublicView = ({
   }[];
 }) => (
   <>
-    {!comments.length || !comments ? (
+    {!comments.length ? (
       <h6>Здесь пока нет ни одного комментария, вы можете стать первым!</h6>
     ) : (
       comments.map((comment) => (

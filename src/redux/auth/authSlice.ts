@@ -5,30 +5,20 @@ interface IPayload {
   name: string | null;
   pic: string | null;
   uid: string | null;
+  isAdmin: boolean;
 }
 
 interface IState {
   user: IPayload;
 }
 
-const checkLocalStorage = (): IState => {
-  const userLS = sessionStorage.getItem('client');
-  const userLSParsed = () => userLS && JSON.parse(userLS);
-  const name = (): null | string =>
-    userLSParsed() ? userLSParsed().name : null;
-  const pic = (): null | string => (userLSParsed() ? userLSParsed().pic : null);
-  const uid = (): null | string => (userLSParsed() ? userLSParsed().uid : null);
-
-  return {
-    user: {
-      name: name(),
-      pic: pic(),
-      uid: uid(),
-    },
-  };
+const signedOut: IPayload = {
+  name: null,
+  pic: null,
+  uid: null,
+  isAdmin: false,
 };
-
-const initialState: IState = checkLocalStorage();
+const initialState: IState = { user: signedOut };
 
 const authSlice = createSlice({
   name: 'auth',
@@ -38,14 +28,7 @@ const authSlice = createSlice({
       ...state,
       user: action.payload,
     }),
-    signOutReducer: (state) => ({
-      ...state,
-      user: {
-        name: null,
-        pic: null,
-        uid: null,
-      },
-    }),
+    signOutReducer: (state) => ({ ...state, user: signedOut }),
   },
 });
 

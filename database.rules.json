@@ -1,0 +1,106 @@
+{
+  "rules": {
+    "mznm": {
+      "content": {
+        ".read": true,
+        ".write": "auth != null && auth.token.admin === true",
+        "movies": {
+          "$movie": {
+            "comments": {
+              "$comment": {
+                ".validate": "newData.child('visible').val() === true"
+              }
+            }
+          }
+        },
+        "shows": {
+          "$show": {
+            "seasons": {
+              "$season": {
+                "episodes": {
+                  "$episode": {
+                    "comments": {
+                      "$comment": {
+                        ".validate": "newData.child('visible').val() === true"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "pendingComments": {
+        ".read": "auth != null && auth.token.admin === true",
+        ".write": "auth != null && auth.token.admin === true",
+        "movies": {
+          "$movie": {
+            "$comment": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('mznm/content/' + 'movies/' + $movie).exists()",
+              ".validate": "newData.hasChildren(['id', 'textContent', 'userName', 'userPic', 'date', 'visible']) && newData.child('id').val() === $comment && newData.child('visible').val() === false",
+              "id": {
+                ".validate": "newData.isString()"
+              },
+              "textContent": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+              },
+              "userName": {
+                ".validate": "newData.isString() && newData.val().length <= 256"
+              },
+              "userPic": {
+                ".validate": "newData.isString() && newData.val().length <= 2048"
+              },
+              "date": {
+                ".validate": "newData.isNumber()"
+              },
+              "visible": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "shows": {
+          "$show": {
+            "seasons": {
+              "$season": {
+                "episodes": {
+                  "$episode": {
+                    "$comment": {
+                      ".write": "auth != null && !data.exists() && newData.exists() && root.child('mznm/content/' + 'shows/' + $show + '/seasons/' + $season + '/episodes/' + $episode).exists()",
+                      ".validate": "newData.hasChildren(['id', 'textContent', 'userName', 'userPic', 'date', 'visible']) && newData.child('id').val() === $comment && newData.child('visible').val() === false",
+                      "id": {
+                        ".validate": "newData.isString()"
+                      },
+                      "textContent": {
+                        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+                      },
+                      "userName": {
+                        ".validate": "newData.isString() && newData.val().length <= 256"
+                      },
+                      "userPic": {
+                        ".validate": "newData.isString() && newData.val().length <= 2048"
+                      },
+                      "date": {
+                        ".validate": "newData.isNumber()"
+                      },
+                      "visible": {
+                        ".validate": "newData.isBoolean()"
+                      },
+                      "$other": {
+                        ".validate": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

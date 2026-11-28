@@ -1,7 +1,7 @@
-$nav-link-color: #000000;
-$nav-link-hover-color: #838383;
-
-@import '~bootstrap/scss/bootstrap.scss';
+@use 'bootstrap/scss/bootstrap' with (
+  $nav-link-color: #000000,
+  $nav-link-hover-color: #838383
+);
 
 .my-navbar-brand {
   margin: 4px;
@@ -114,6 +114,10 @@ $nav-link-hover-color: #838383;
         &__sign {
           cursor: pointer;
           color: #1d65c4;
+          align-self: flex-start;
+          background: none;
+          border: 0;
+          padding: 0;
         }
 
         &__text {
@@ -167,6 +171,10 @@ $nav-link-hover-color: #838383;
         &__sign {
           cursor: pointer;
           color: #1d65c4;
+          align-self: flex-start;
+          background: none;
+          border: 0;
+          padding: 0;
         }
 
         &__text {

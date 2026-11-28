@@ -8,8 +8,12 @@ import { Plus } from '../../icons/plus';
 
 export const AddShowButton = () => {
   const [show, setShow] = useState(false);
+  const [writeError, setWriteError] = useState('');
   const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
+  const handleShow = () => {
+    setWriteError('');
+    setShow(true);
+  };
   const initialValues = {
     name: '',
     nameEng: '',
@@ -19,16 +23,20 @@ export const AddShowButton = () => {
     link: '',
   };
 
-  const addToDatabase = (values: IContentShows) => {
+  const addToDatabase = async (values: IContentShows) => {
+    setWriteError('');
     try {
-      addShowToRealtimeDB({
+      await addShowToRealtimeDB({
         content: { ...values },
       });
 
       handleClose();
     } catch (error) {
-      console.error(error);
-      handleClose();
+      setWriteError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить изменения.',
+      );
     }
   };
 
@@ -45,7 +53,7 @@ export const AddShowButton = () => {
       .matches(lowEngRegex, 'Only low English letters')
       .min(4)
       .max(12),
-    totalSeasons: yup.number(),
+    totalSeasons: yup.number().integer().min(0),
   });
 
   return (
@@ -66,6 +74,7 @@ export const AddShowButton = () => {
             initialValues={initialValues}
           >
             {({
+              isSubmitting,
               handleSubmit,
               handleChange,
               handleBlur,
@@ -75,6 +84,12 @@ export const AddShowButton = () => {
               errors,
             }) => (
               <Form noValidate onSubmit={handleSubmit}>
+                {writeError && (
+                  <p role="alert" className="text-danger">
+                    {writeError}
+                  </p>
+                )}
+
                 <Row className="mb-3">
                   <Form.Group as={Col} controlId="validationFormik01">
                     <Form.Label> Название: </Form.Label>
@@ -167,7 +182,7 @@ export const AddShowButton = () => {
                     </Form.Control.Feedback>
                   </Form.Group>
                 </Row>
-                <Button type="submit" variant="info">
+                <Button type="submit" disabled={isSubmitting} variant="info">
                   {' '}
                   Добавить
                 </Button>

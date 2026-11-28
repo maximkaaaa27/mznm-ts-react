@@ -14,8 +14,12 @@ export const AddEpisodeBtn = ({
   season: string;
 }) => {
   const [show, setShow] = useState(false);
+  const [writeError, setWriteError] = useState('');
   const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
+  const handleShow = () => {
+    setWriteError('');
+    setShow(true);
+  };
 
   const initialValues = {
     name: '',
@@ -24,21 +28,12 @@ export const AddEpisodeBtn = ({
     about: '',
     linkPic: '',
     linkVideo: '',
-    comments: {
-      init: {
-        textContent: 'init',
-        date: 1,
-        userName: 'init',
-        userPic: 'pic',
-        visible: false,
-        id: 'init',
-      },
-    },
   };
 
-  const addToDatabase = ({ ...values }: IContent) => {
+  const addToDatabase = async ({ ...values }: IContent) => {
+    setWriteError('');
     try {
-      addEpisodeToRealtimeDB({
+      await addEpisodeToRealtimeDB({
         content: { ...values },
         link,
         season,
@@ -46,8 +41,11 @@ export const AddEpisodeBtn = ({
 
       handleClose();
     } catch (error) {
-      console.error(error);
-      handleClose();
+      setWriteError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить изменения.',
+      );
     }
   };
 
@@ -76,6 +74,7 @@ export const AddEpisodeBtn = ({
             initialValues={initialValues}
           >
             {({
+              isSubmitting,
               handleSubmit,
               handleChange,
               handleBlur,
@@ -85,6 +84,12 @@ export const AddEpisodeBtn = ({
               errors,
             }) => (
               <Form noValidate onSubmit={handleSubmit}>
+                {writeError && (
+                  <p role="alert" className="text-danger">
+                    {writeError}
+                  </p>
+                )}
+
                 <Row className="mb-3">
                   <Form.Group as={Col} controlId="validationFormik01">
                     <Form.Label> Название серии: </Form.Label>
@@ -141,7 +146,7 @@ export const AddEpisodeBtn = ({
                   </Form.Group>
                 </Row>
 
-                <Button type="submit" variant="info">
+                <Button type="submit" disabled={isSubmitting} variant="info">
                   {' '}
                   Добавить
                 </Button>
